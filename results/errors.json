@@ -1,0 +1,36 @@
+{
+  "scenario": "errors",
+  "window": "181s",
+  "server": {
+    "rps": {
+      "pricing-engine": 49.244842936069446,
+      "order-api": 48.972361434710166
+    },
+    "mean_ms": {
+      "pricing-engine": 16.583456228476404,
+      "order-api": 17.439518021041373
+    },
+    "p50_ms": {
+      "pricing-engine": 16.254529459585378,
+      "order-api": 16.73934997846065
+    },
+    "p95_ms": {
+      "pricing-engine": 17.38360597321222,
+      "order-api": 19.57072829098392
+    },
+    "p99_ms": {
+      "pricing-engine": 17.48396832997905,
+      "order-api": 19.928767856966964
+    },
+    "error_pct": {
+      "pricing-engine": 9.961409650690229,
+      "order-api": 9.926518103645176
+    }
+  },
+  "decomposition": {
+    "server_A_ms": 17.439518021041373,
+    "client_A_to_B_ms": 16.822266907806526,
+    "internal_A_ms": 0.6172511132348468,
+    "server_B_ms": 16.583456228476404
+  }
+}

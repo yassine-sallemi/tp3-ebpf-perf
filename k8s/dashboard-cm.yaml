@@ -1,0 +1,451 @@
+apiVersion: v1
+data:
+  perf-lab-red.json: |
+    {
+      "uid": "perf-lab-red",
+      "title": "perf-lab RED (Beyla eBPF)",
+      "tags": [
+        "ebpf",
+        "beyla",
+        "red"
+      ],
+      "timezone": "browser",
+      "refresh": "5s",
+      "schemaVersion": 39,
+      "time": {
+        "from": "now-15m",
+        "to": "now"
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "Rate (req/s)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\"}[1m]))",
+              "legendFormat": "{{service_name}}",
+              "refId": "A",
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Errors (% 5xx)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 0,
+            "w": 12,
+            "h": 8
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "100 * sum by (service_name) (rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\",http_response_status_code=~\"5..\"}[1m])) / sum by (service_name) (rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\"}[1m]))",
+              "legendFormat": "{{service_name}}",
+              "refId": "A",
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "Latency p50 / p95 / p99 (ms)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 8,
+            "w": 12,
+            "h": 9
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "histogram_quantile(0.5, sum by (le, service_name) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\"}[1m]))) * 1000",
+              "legendFormat": "{{service_name}} p50",
+              "refId": "p50",
+              "range": true
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\"}[1m]))) * 1000",
+              "legendFormat": "{{service_name}} p95",
+              "refId": "p95",
+              "range": true
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "histogram_quantile(0.99, sum by (le, service_name) (rate(http_server_request_duration_seconds_bucket{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\"}[1m]))) * 1000",
+              "legendFormat": "{{service_name}} p99",
+              "refId": "p99",
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 4,
+          "type": "timeseries",
+          "title": "Mean latency (ms)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 8,
+            "w": 12,
+            "h": 9
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum by (service_name) (rate(http_server_request_duration_seconds_sum{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\"}[1m])) / sum by (service_name) (rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\"}[1m])) * 1000",
+              "legendFormat": "{{service_name}} mean",
+              "refId": "A",
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "Decomposition order-api (ms): T_interne = T_serveur(A) - T_client(A→B)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 17,
+            "w": 12,
+            "h": 9
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(rate(http_server_request_duration_seconds_sum{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\",service_name=\"order-api\"}[1m])) / sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\",service_name=\"order-api\"}[1m])) * 1000",
+              "legendFormat": "T_serveur(A)",
+              "refId": "A",
+              "range": true
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(rate(http_client_request_duration_seconds_sum{k8s_namespace_name=\"perf-lab\",service_name=\"order-api\"}[1m])) / sum(rate(http_client_request_duration_seconds_count{k8s_namespace_name=\"perf-lab\",service_name=\"order-api\"}[1m])) * 1000",
+              "legendFormat": "T_client(A→B)",
+              "refId": "B",
+              "range": true
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "(sum(rate(http_server_request_duration_seconds_sum{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\",service_name=\"order-api\"}[1m])) / sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\",service_name=\"order-api\"}[1m])) * 1000) - (sum(rate(http_client_request_duration_seconds_sum{k8s_namespace_name=\"perf-lab\",service_name=\"order-api\"}[1m])) / sum(rate(http_client_request_duration_seconds_count{k8s_namespace_name=\"perf-lab\",service_name=\"order-api\"}[1m])) * 1000)",
+              "legendFormat": "T_interne(A)",
+              "refId": "C",
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 6,
+          "type": "timeseries",
+          "title": "pricing-engine CPU (cores) & throttling",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 17,
+            "w": 12,
+            "h": 9
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"perf-lab\",container=\"pricing-engine\"}[1m]))",
+              "legendFormat": "CPU used",
+              "refId": "A",
+              "range": true
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "max(kube_pod_container_resource_limits{namespace=\"perf-lab\",container=\"pricing-engine\",resource=\"cpu\"})",
+              "legendFormat": "CPU limit",
+              "refId": "B",
+              "range": true
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(rate(container_cpu_cfs_throttled_periods_total{namespace=\"perf-lab\",container=\"pricing-engine\"}[1m])) / sum(rate(container_cpu_cfs_periods_total{namespace=\"perf-lab\",container=\"pricing-engine\"}[1m]))",
+              "legendFormat": "throttled ratio",
+              "refId": "C",
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        },
+        {
+          "id": 7,
+          "type": "timeseries",
+          "title": "Little: requests in flight on pricing-engine (L = λ × W)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 26,
+            "w": 24,
+            "h": 8
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+              },
+              "expr": "sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\",service_name=\"pricing-engine\"}[1m])) * sum(rate(http_server_request_duration_seconds_sum{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\",service_name=\"pricing-engine\"}[1m])) / sum(rate(http_server_request_duration_seconds_count{k8s_namespace_name=\"perf-lab\",http_route!=\"/healthz\",service_name=\"pricing-engine\"}[1m]))",
+              "legendFormat": "L (pricing-engine)",
+              "refId": "A",
+              "range": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "showPoints": "never"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "right",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          }
+        }
+      ]
+    }
+kind: ConfigMap
+metadata:
+  labels:
+    grafana_dashboard: "1"
+  name: perf-lab-dashboard
+  namespace: monitoring
